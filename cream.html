@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Vision Pro - Advanced CCTV Detection System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --accent: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --dark: #1a1a2e;
+            --darker: #16213e;
+            --light: #f8f9fa;
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --success: #48bb78;
+            --warning: #ed8936;
+            --danger: #f56565;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(120, 219, 255, 0.3) 0%, transparent 50%);
+            animation: backgroundMove 20s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes backgroundMove {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+        }
+
+        /* Glass morphism effect */
+        .glass {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            padding: 1rem 0;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(30px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: white;
+        }
+
+        .logo i {
+            background: var(--accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-menu a:hover {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 3rem;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+            box-shadow: 0 10px 30px rgba(240, 147, 251, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 8rem 2rem;
+            background: rgba(255, 255, 255, 0.02);
+            position: relative;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-title h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .section-title p {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.7);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            padding: 3rem 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            font-size: 2rem;
+            color: white;
+            box-shadow: 0 10px 30px rgba(79, 172, 254, 0.3);
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card p {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+
+        /* Dashboard Section */
+        .dashboard {
+            padding: 8rem 2rem;
+            background: linear-gradient(135deg, rgba(22, 33, 62, 0.9) 0%, rgba(26, 26, 46, 0.9) 100%);
+        }
+
+        .dashboard-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 3rem;
+        }
+
+        .video-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .video-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .video-display {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .live-indicator {
+            background: var(--danger);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            animation: pulse-live 2s infinite;
+        }
+
+        @keyframes pulse-live {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .detection-boxes {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+        }
+
+        .detection-box {
+            position: absolute;
+            border: 3px solid var(--success);
+            border-radius: 8px;
+            background: rgba(72, 187, 120, 0.1);
+            animation: detectPulse 1s ease-in-out;
+        }
+
+        @keyframes detectPulse {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+
+        .video-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .control-btn.active {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .control-btn.recording {
+            background: var(--danger);
+            border-color: var(--danger);
+            animation: recording-pulse 1.5s infinite;
+        }
+
+        @keyframes recording-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 101, 101, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(245, 101, 101, 0); }
+        }
+
+        /* Stats Section */
+        .stats-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--accent);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: var(--accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Activity Log */
+        .activity-log {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .activity-header h3 {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .clear-log {
+            background: rgba(245, 101, 101, 0.2);
+            border: 1px solid rgba(245, 101, 101, 0.3);
+            color: var(--danger);
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .log-container {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .log-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            border-left: 4px solid var(--accent);
+            transition: all 0.3s ease;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .log-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(5px);
+        }
+
+        .log-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .log-content {
+            flex: 1;
+        }
+
+        .log-message {
+            color: white;
+            font-weight: 500;
+            margin-bottom: 0.2rem;
+        }
+
+        .log-time {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.8rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Detection History */
+        .detection-history {
+            grid-column: 1 / -1;
+            margin-top: 3rem;
+        }
+
+        .history-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            padding: 3rem;
+        }
+
+        .history-filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: var(--accent);
+            border-color: transparent;
+            color: white;
+        }
+
+        /* Alert Notifications */
+        .alert-notification {
+            position: fixed;
+            top: 100px;
+            right: -400px;
+            width: 350px;
+            background: rgba(22, 33, 62, 0.95);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            color: white;
+            transition: right 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            z-index: 10000;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .alert-notification.show {
+            right: 20px;
+        }
+
+        .alert-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .alert-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--danger);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            animation: alertPulse 1s infinite;
+        }
+
+        @keyframes alertPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .alert-content h4 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .alert-content p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Contact Section */
+        .contact {
+            padding: 8rem 2rem;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .contact-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .contact-content h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            color: white;
+            margin-bottom: 2rem;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+        }
+
+        .contact-item i {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .contact-form {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            padding: 3rem;
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: white;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 1rem;
+            color: white;
+            font-size: 1rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .contact-container {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+            
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .video-controls {
+                flex-direction: column;
+            }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">
+                <i class="fas fa-eye"></i>
+                <span>AI Vision Pro</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home"><i class="fas fa-home"></i> หน้าหลัก</a></li>
+                <li><a href="#features"><i class="fas fa-star"></i> คุณสมบัติ</a></li>
+                <li><a href="#dashboard"><i class="fas fa-chart-line"></i> แดชบอร์ด</a></li>
+                <li><a href="#contact"><i class="fas fa-envelope"></i> ติดต่อ</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="home" class="hero">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <i class="fas fa-sparkles"></i>
+                    เทคโนโลยี AI ล่าสุด
+                </div>
+                <h1>ระบบตรวจจับอัจฉริยะ<br>ด้วย AI Vision Pro</h1>
+                <p>ตรวจจับและวิเคราะห์วัตถุ บุคคล และเหตุการณ์จากกล้อง CCTV แบบเรียลไทม์<br>ด้วยความแม่นยำสูงและระบบแจ้งเตือนอัตโนมัติ</p>
+                <div class="hero-buttons">
+                    <button class="btn btn-primary" onclick="startDetection()">
+                        <i class="fas fa-play"></i>
+                        เริ่มตรวจจับ
+                    </button>
+                    <a href="#features" class="btn btn-secondary">
+                        <i class="fas fa-info-circle"></i>
+                        เรียนรู้เพิ่มเติม
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="features">
+            <div class="section-title">
+                <h2>คุณสมบัติระดับมืออาชีพ</h2>
+                <p>ระบบ AI ขั้นสูงที่ออกแบบมาเพื่อการรักษาความปลอดภัยที่สมบูรณ์แบบ</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>ตรวจจับบุคคล</h3>
+                    <p>ระบุและติดตามการเคลื่อนไหวของบุคคลในพื้นที่ด้วยความแม่นยำสูง พร้อมการจดจำใบหน้า</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <h3>ตรวจจับยานพาหนะ</h3>
+                    <p>นับและจำแนกประเภทยานพาหนะที่ผ่านไปมา พร้อมอ่านป้ายทะเบียนและวิเคราะห์การเคลื่อนไหว</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h3>แจ้งเตือนอัตโนมัติ</h3>
+                    <p>ระบบแจ้งเตือนเหตุการณ์ผิดปกติแบบเรียลไทม์ พร้อมส่งการแจ้งเตือนผ่านช่องทางต่างๆ</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h3>วิเคราะห์สถิติ</h3>
+                    <p>รายงานสถิติและแนวโน้มที่ละเอียดครอบคลุม พร้อม Dashboard แบบ Interactive</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3>ค้นหาอัจฉริยะ</h3>
+                    <p>ค้นหาภาพและวิดีโอจากเหตุการณ์ที่เกิดขึ้นด้วยระบบ AI Search ที่ทรงพลัง</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-moon"></i>
+                    </div>
+                    <h3>Night Vision Pro</h3>
+                    <p>ตรวจจับในสภาพแสงน้อยและกลางคืนด้วยเทคโนโลยี Infrared และ AI Enhancement</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="dashboard" class="dashboard">
+            <div class="section-title">
+                <h2>ศูนย์ควบคุมการตรวจจับ</h2>
+                <p>ควบคุมและติดตามระบบการตรวจจับแบบเรียลไทม์</p>
+            </div>
+            
+            <div class="dashboard-container">
+                <div class="video-section">
+                    <div class="video-container">
+                        <div id="videoDisplay" class="video-display">
+                            <div class="video-overlay">
+                                <div id="liveIndicator" class="live-indicator" style="display: none;">
+                                    <div class="loading"></div>
+                                    <span>LIVE</span>
+                                </div>
+                                <div style="color: rgba(255,255,255,0.8); font-size: 0.9rem;" id="timestamp"></div>
+                            </div>
+                            <div class="detection-boxes" id="detectionBoxes"></div>
+                            <div style="text-align: center;">
+                                <i class="fas fa-video fa-3x" style="opacity: 0.3; margin-bottom: 1rem;"></i>
+                                <p>🎥 กล้องพร้อมเชื่อมต่อ</p>
+                                <small>คลิกปุ่มเริ่มตรวจจับเพื่อเริ่มระบบ</small>
+                            </div>
+                        </div>
+                        
+                        <div class="video-controls">
+                            <button id="toggleDetection" class="control-btn">
+                                <i class="fas fa-play"></i>
+                                <span>เริ่มตรวจจับ</span>
+                            </button>
+                            <button id="captureImage" class="control-btn">
+                                <i class="fas fa-camera"></i>
+                                <span>ถ่ายภาพ</span>
+                            </button>
+                            <button id="recordVideo" class="control-btn">
+                                <i class="fas fa-record-vinyl"></i>
+                                <span>บันทึกวิดีโอ</span>
+                            </button>
+                            <button id="fullscreen" class="control-btn">
+                                <i class="fas fa-expand"></i>
+                                <span>เต็มจอ</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-section">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <span class="stat-number" id="personCount">0</span>
+                            <span class="stat-label">บุคคล</span>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-car"></i>
+                            </div>
+                            <span class="stat-number" id="vehicleCount">0</span>
+                            <span class="stat-label">ยานพาหนะ</span>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <span class="stat-number" id="alertCount">0</span>
+                            <span class="stat-label">เตือนภัย</span>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <span class="stat-number" id="uptime">00:00:00</span>
+                            <span class="stat-label">เวลาออนไลน์</span>
+                        </div>
+                    </div>
+
+                    <div class="activity-log">
+                        <div class="activity-header">
+                            <h3><i class="fas fa-list"></i> กิจกรรมล่าสุด</h3>
+                            <button class="clear-log" id="clearLog">
+                                <i class="fas fa-trash"></i> เคลียร์
+                            </button>
+                        </div>
+                        <div class="log-container" id="logContainer">
+                            <div class="log-item">
+                                <div class="log-icon">
+                                    <i class="fas fa-power-off"></i>
+                                </div>
+                                <div class="log-content">
+                                    <div class="log-message">ระบบพร้อมใช้งาน</div>
+                                    <div class="log-time" id="systemStartTime"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detection-history">
+                    <div class="history-container">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                            <h3 style="color: white; font-size: 1.5rem; font-weight: 700;">
+                                <i class="fas fa-history"></i> ประวัติการตรวจจับ
+                            </h3>
+                            <div class="history-filters">
+                                <button class="filter-btn active" data-filter="all">ทั้งหมด</button>
+                                <button class="filter-btn" data-filter="person">บุคคล</button>
+                                <button class="filter-btn" data-filter="vehicle">ยานพาหนะ</button>
+                                <button class="filter-btn" data-filter="alert">เตือนภัย</button>
+                            </div>
+                        </div>
+                        <div style="color: rgba(255,255,255,0.7); text-align: center; padding: 2rem;">
+                            <i class="fas fa-info-circle fa-2x" style="margin-bottom: 1rem; opacity: 0.5;"></i>
+                            <p>เริ่มระบบตรวจจับเพื่อดูประวัติการทำงาน</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="contact">
+            <div class="contact-container">
+                <div class="contact-content">
+                    <h2>ติดต่อทีมผู้เชี่ยวชาญ</h2>
+                    <p style="color: rgba(255,255,255,0.8); margin-bottom: 3rem; line-height: 1.6;">
+                        พร้อมให้คำปรึกษาและสนับสนุนการใช้งานตลอด 24 ชั่วโมง
+                    </p>
+                    
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <div>
+                                <div>โทรศัพท์</div>
+                                <div style="opacity: 0.8;">02-xxx-xxxx</div>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <div>
+                                <div>อีเมล</div>
+                                <div style="opacity: 0.8;">support@aivisionpro.com</div>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <div>
+                                <div>ที่อยู่</div>
+                                <div style="opacity: 0.8;">กรุงเทพมหานคร ประเทศไทย</div>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-clock"></i>
+                            <div>
+                                <div>เวลาให้บริการ</div>
+                                <div style="opacity: 0.8;">24/7 ทุกวัน</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="contact-form">
+                    <h3 style="color: white; margin-bottom: 2rem; text-align: center;">ส่งข้อความหาเรา</h3>
+                    <form>
+                        <div class="form-group">
+                            <label>ชื่อ</label>
+                            <input type="text" placeholder="กรอกชื่อของคุณ">
+                        </div>
+                        <div class="form-group">
+                            <label>อีเมล</label>
+                            <input type="email" placeholder="your@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label>ข้อความ</label>
+                            <textarea rows="4" placeholder="รายละเอียดที่ต้องการปรึกษา"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            <i class="fas fa-paper-plane"></i>
+                            ส่งข้อความ
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="alertNotification" class="alert-notification">
+        <div class="alert-header">
+            <div class="alert-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="alert-content">
+                <h4>แจ้งเตือนเหตุการณ์!</h4>
+                <p id="alertMessage"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class AIVisionPro {
+            constructor() {
+                this.isDetecting = false;
+                this.isRecording = false;
+                this.detectionCounts = {
+                    person: 0,
+                    vehicle: 0,
+                    alerts: 0
+                };
+                this.startTime = Date.now();
+                this.detectionInterval = null;
+                this.animationId = null;
+                
+                this.initializeSystem();
+                this.updateTimestamp();
+                this.startUptime();
+                this.bindEvents();
+            }
+
+            initializeSystem() {
+                // Set system start time
+                document.getElementById('systemStartTime').textContent = 
+                    new Date().toLocaleString('th-TH');
+                
+                // Initialize filters
+                this.initializeFilters();
+                
+                console.log('AI Vision Pro System Initialized');
+            }
+
+            bindEvents() {
+                // Main controls
+                document.getElementById('toggleDetection').addEventListener('click', () => this.toggleDetection());
+                document.getElementById('captureImage').addEventListener('click', () => this.captureImage());
+                document.getElementById('recordVideo').addEventListener('click', () => this.toggleRecording());
+                document.getElementById('fullscreen').addEventListener('click', () => this.toggleFullscreen());
+                document.getElementById('clearLog').addEventListener('click', () => this.clearLog());
+
+                // Navigation
+                document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                    anchor.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        const target = document.querySelector(this.getAttribute('href'));
+                        if (target) {
+                            target.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'start'
+                            });
+                        }
+                    });
+                });
+
+                // Filter buttons
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                    });
+                });
+
+                // Form submission
+                document.querySelector('form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleFormSubmit();
+                });
+            }
+
+            initializeFilters() {
+                const filterBtns = document.querySelectorAll('.filter-btn');
+                filterBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        filterBtns.forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                    });
+                });
+            }
+
+            toggleDetection() {
+                this.isDetecting = !this.isDetecting;
+                const toggleBtn = document.getElementById('toggleDetection');
+                const videoDisplay = document.getElementById('videoDisplay');
+                const liveIndicator = document.getElementById('liveIndicator');
+                
+                if (this.isDetecting) {
+                    // Start detection
+                    toggleBtn.innerHTML = '<i class="fas fa-stop"></i><span>หยุดตรวจจับ</span>';
+                    toggleBtn.classList.add('active');
+                    
+                    videoDisplay.style.background = 'linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%)';
+                    videoDisplay.innerHTML = `
+                        <div class="video-overlay">
+                            <div id="liveIndicator" class="live-indicator">
+                                <div class="loading"></div>
+                                <span>LIVE</span>
+                            </div>
+                            <div style="color: rgba(255,255,255,0.8); font-size: 0.9rem;" id="timestamp"></div>
+                        </div>
+                        <div class="detection-boxes" id="detectionBoxes"></div>
+                        <div style="text-align: center;">
+                            <i class="fas fa-eye fa-3x" style="color: #4facfe; margin-bottom: 1rem; animation: pulse 2s infinite;"></i>
+                            <p style="color: #4facfe; font-weight: 600;">🟢 ระบบตรวจจับทำงาน</p>
+                            <small style="color: rgba(255,255,255,0.7);">AI กำลังวิเคราะห์ภาพแบบเรียลไทม์</small>
+                        </div>
+                    `;
+                    
+                    this.startDetectionSimulation();
+                    this.addLogEntry('เริ่มระบบตรวจจับ', 'fas fa-play', 'success');
+                    
+                } else {
+                    // Stop detection
+                    toggleBtn.innerHTML = '<i class="fas fa-play"></i><span>เริ่มตรวจจับ</span>';
+                    toggleBtn.classList.remove('active');
+                    
+                    videoDisplay.style.background = 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)';
+                    videoDisplay.innerHTML = `
+                        <div class="video-overlay">
+                            <div style="color: rgba(255,255,255,0.8); font-size: 0.9rem;" id="timestamp"></div>
+                        </div>
+                        <div style="text-align: center;">
+                            <i class="fas fa-video fa-3x" style="opacity: 0.3; margin-bottom: 1rem;"></i>
+                            <p>🔴 หยุดตรวจจับชั่วคราว</p>
+                            <small>คลิกเริ่มตรวจจับเพื่อดำเนินการต่อ</small>
+                        </div>
+                    `;
+                    
+                    this.stopDetectionSimulation();
+                    this.addLogEntry('หยุดระบบตรวจจับ', 'fas fa-stop', 'warning');
+                }
+                
+                this.updateTimestamp();
+            }
+
+            startDetectionSimulation() {
+                const simulate = () => {
+                    if (!this.isDetecting) return;
+                    
+                    // Random detection with weighted probability
+                    const detectionTypes = [
+                        { type: 'person', weight: 0.4, icon: 'fas fa-user' },
+                        { type: 'vehicle', weight: 0.3, icon: 'fas fa-car' },
+                        { type: 'alerts', weight: 0.1, icon: 'fas fa-exclamation-triangle' }
+                    ];
+                    
+                    if (Math.random() < 0.4) { // 40% chance of detection
+                        const randomType = this.weightedRandom(detectionTypes);
+                        this.processDetection(randomType);
+                        this.createDetectionBox();
+                    }
+                    
+                    // Schedule next detection
+                    this.detectionInterval = setTimeout(simulate, Math.random() * 4000 + 2000);
+                };
+                
+                simulate();
+            }
+
+            stopDetectionSimulation() {
+                if (this.detectionInterval) {
+                    clearTimeout(this.detectionInterval);
+                    this.detectionInterval = null;
+                }
+            }
+
+            weightedRandom(items) {
+                const random = Math.random();
+                let cumulative = 0;
+                
+                for (let item of items) {
+                    cumulative += item.weight;
+                    if (random < cumulative) {
+                        return item;
+                    }
+                }
+                return items[0];
+            }
+
+            processDetection(detectionType) {
+                const messages = {
+                    person: 'ตรวจพบบุคคลในพื้นที่',
+                    vehicle: 'ตรวจพบยานพาหนะ',
+                    alerts: 'เหตุการณ์ผิดปกติ!'
+                };
+                
+                this.detectionCounts[detectionType.type]++;
+                this.updateStats();
+                this.addLogEntry(messages[detectionType.type], detectionType.icon, 
+                    detectionType.type === 'alerts' ? 'danger' : 'info');
+                
+                // Show alert for critical events
+                if (detectionType.type === 'alerts') {
+                    this.showAlert(messages[detectionType.type]);
+                }
+            }
+
+            createDetectionBox() {
+                const container = document.getElementById('detectionBoxes');
+                if (!container) return;
+                
+                const box = document.createElement('div');
+                box.className = 'detection-box';
+                box.style.left = Math.random() * 70 + 10 + '%';
+                box.style.top = Math.random() * 60 + 20 + '%';
+                box.style.width = Math.random() * 100 + 50 + 'px';
+                box.style.height = Math.random() * 80 + 40 + 'px';
+                
+                container.appendChild(box);
+                
+                setTimeout(() => {
+                    if (box.parentNode) {
+                        box.parentNode.removeChild(box);
+                    }
+                }, 2000);
+            }
+
+            captureImage() {
+                const videoDisplay = document.getElementById('videoDisplay');
+                const timestamp = new Date().toLocaleString('th-TH');
+                
+                // Flash effect
+                const flash = document.createElement('div');
+                flash.style.position = 'absolute';
+                flash.style.top = '0';
+                flash.style.left = '0';
+                flash.style.right = '0';
+                flash.style.bottom = '0';
+                flash.style.background = 'white';
+                flash.style.opacity = '0.8';
+                flash.style.borderRadius = '20px';
+                flash.style.pointerEvents = 'none';
+                flash.style.animation = 'flash 0.3s ease-out';
+                
+                videoDisplay.appendChild(flash);
+                
+                setTimeout(() => {
+                    if (flash.parentNode) {
+                        flash.parentNode.removeChild(flash);
+                    }
+                }, 300);
+                
+                this.addLogEntry(`บันทึกภาพเวลา ${timestamp}`, 'fas fa-camera', 'success');
+                
+                // Add CSS animation
+                if (!document.getElementById('flashAnimation')) {
+                    const style = document.createElement('style');
+                    style.id = 'flashAnimation';
+                    style.textContent = `
+                        @keyframes flash {
+                            0% { opacity: 0; }
+                            50% { opacity: 0.8; }
+                            100% { opacity: 0; }
+                        }
+                    `;
+                    document.head.appendChild(style);
+                }
+            }
+
+            toggleRecording() {
+                this.isRecording = !this.isRecording;
+                const recordBtn = document.getElementById('recordVideo');
+                
+                if (this.isRecording) {
+                    recordBtn.innerHTML = '<i class="fas fa-stop"></i><span>หยุดบันทึก</span>';
+                    recordBtn.classList.add('recording');
+                    this.addLogEntry('เริ่มบันทึกวิดีโอ', 'fas fa-record-vinyl', 'warning');
+                } else {
+                    recordBtn.innerHTML = '<i class="fas fa-record-vinyl"></i><span>บันทึกวิดีโอ</span>';
+                    recordBtn.classList.remove('recording');
+                    this.addLogEntry('หยุดบันทึกวิดีโอ - บันทึกสำเร็จ', 'fas fa-check-circle', 'success');
+                }
+            }
+
+            toggleFullscreen() {
+                const videoDisplay = document.getElementById('videoDisplay');
+                
+                if (!document.fullscreenElement) {
+                    videoDisplay.requestFullscreen().catch(err => {
+                        console.log('Fullscreen error:', err);
+                        this.addLogEntry('ไม่สามารถเข้าสู่โหมดเต็มจอได้', 'fas fa-exclamation-triangle', 'warning');
+                    });
+                } else {
+                    document.exitFullscreen();
+                }
+            }
+
+            updateStats() {
+                document.getElementById('personCount').textContent = this.detectionCounts.person;
+                document.getElementById('vehicleCount').textContent = this.detectionCounts.vehicle;
+                document.getElementById('alertCount').textContent = this.detectionCounts.alerts;
+            }
+
+            addLogEntry(message, icon = 'fas fa-info-circle', type = 'info') {
+                const logContainer = document.getElementById('logContainer');
+                const timestamp = new Date().toLocaleTimeString('th-TH');
+                
+                const logItem = document.createElement('div');
+                logItem.className = 'log-item';
+                logItem.innerHTML = `
+                    <div class="log-icon">
+                        <i class="${icon}"></i>
+                    </div>
+                    <div class="log-content">
+                        <div class="log-message">${message}</div>
+                        <div class="log-time">${timestamp}</div>
+                    </div>
+                `;
+                
+                logContainer.insertBefore(logItem, logContainer.firstChild);
+                
+                // Limit to 20 entries
+                while (logContainer.children.length > 20) {
+                    logContainer.removeChild(logContainer.lastChild);
+                }
+            }
+
+            clearLog() {
+                const logContainer = document.getElementById('logContainer');
+                logContainer.innerHTML = `
+                    <div class="log-item">
+                        <div class="log-icon">
+                            <i class="fas fa-broom"></i>
+                        </div>
+                        <div class="log-content">
+                            <div class="log-message">ล้างประวัติการทำงาน</div>
+                            <div class="log-time">${new Date().toLocaleTimeString('th-TH')}</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            showAlert(message) {
+                const alertNotification = document.getElementById('alertNotification');
+                const alertMessage = document.getElementById('alertMessage');
+                
+                alertMessage.textContent = message;
+                alertNotification.classList.add('show');
+                
+                setTimeout(() => {
+                    alertNotification.classList.remove('show');
+                }, 5000);
+            }
+
+            updateTimestamp() {
+                const updateTime = () => {
+                    const timestampEl = document.getElementById('timestamp');
+                    if (timestampEl) {
+                        timestampEl.textContent = new Date().toLocaleString('th-TH');
+                    }
+                };
+                
+                updateTime();
+                setInterval(updateTime, 1000);
+            }
+
+            startUptime() {
+                const updateUptime = () => {
+                    const now = Date.now();
+                    const diff = now - this.startTime;
+                    
+                    const hours = Math.floor(diff / (1000 * 60 * 60));
+                    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                    
+                    const uptimeStr = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                    document.getElementById('uptime').textContent = uptimeStr;
+                };
+                
+                updateUptime();
+                setInterval(updateUptime, 1000);
+            }
+
+            handleFormSubmit() {
+                this.addLogEntry('ได้รับข้อความใหม่จากผู้ใช้', 'fas fa-envelope', 'info');
+                alert('ส่งข้อความสำเร็จ! ทีมงานจะติดต่อกลับโดยเร็วที่สุด');
+                document.querySelector('form').reset();
+            }
+        }
+
+        // Global functions
+        function startDetection() {
+            document.getElementById('dashboard').scrollIntoView({
+                behavior: 'smooth'
+            });
+            
+            setTimeout(() => {
+                if (window.aiVision && !window.aiVision.isDetecting) {
+                    window.aiVision.toggleDetection();
+                }
+            }, 1500);
+        }
+
+        // Initialize system when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            window.aiVision = new AIVisionPro();
+            
+            // Add initial log entry
+            setTimeout(() => {
+                window.aiVision.addLogEntry('ระบบเชื่อมต่อสำเร็จ', 'fas fa-check-circle', 'success');
+            }, 1000);
+            
+            // Demo detection after 3 seconds
+            setTimeout(() => {
+                window.aiVision.addLogEntry('เซ็นเซอร์ทั้งหมดพร้อมใช้งาน', 'fas fa-satellite-dish', 'info');
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
